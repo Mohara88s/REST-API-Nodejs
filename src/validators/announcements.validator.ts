@@ -12,6 +12,10 @@ export const AnnouncementSchema = registry.register(
 		description: z.string().openapi({ example: "Відмінний стан, 16GB RAM" }),
 		price: z.number().int().positive().openapi({ example: 18000 }),
 		category: z.string().openapi({ example: "sale" }),
+		imageUrl: z.string().nullable().optional().openapi({
+			example:
+				"https://res.cloudinary.com/demo/image/upload/v1/announcements/abc123.jpg",
+		}),
 		createdAt: z.iso
 			.datetime()
 			.openapi({ example: "2025-01-10T12:00:00.000Z" }),
