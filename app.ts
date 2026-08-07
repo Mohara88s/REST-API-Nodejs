@@ -12,6 +12,9 @@ import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 
+import logger from "./src/logger.ts";
+import { pinoHttp } from "pino-http";
+
 const app = express();
 
 const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(",") || [];
@@ -25,6 +28,8 @@ const authLimiter = rateLimit({
 		error: "Too many requests, please try again later",
 	},
 });
+
+app.use(pinoHttp({ logger }));
 
 app.use(
 	cors({
@@ -90,7 +95,7 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-	console.log(
+	logger.info(
 		`Server is running on port ${PORT}: http://localhost:${PORT}/api-docs`,
 	);
 });

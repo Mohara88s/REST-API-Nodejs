@@ -7,6 +7,7 @@ import type {
 	CreateAnnouncementBody,
 	UpdateAnnouncementBody,
 } from "../validators/announcements.validator.ts";
+import logger from "../logger.ts";
 
 export const getAnnouncements = async (
 	_req: Request,
@@ -118,6 +119,14 @@ export const createAnnouncement = async (
 		},
 	});
 
+	logger.info(
+		{
+			id: announcement.id,
+			title: announcement.title,
+			userId: announcement.user.id,
+		},
+		"Announcement creation",
+	);
 	res.status(201).json(announcement);
 };
 

@@ -4,6 +4,7 @@ import type { Request, Response } from "express";
 import prisma from "../../prisma/client.ts";
 import { createTokens, setRefreshTokenCookie } from "../services/auth.ts";
 import type { RegisterBody, LoginBody } from "../validators/auth.validator.ts";
+import logger from "../logger.ts";
 
 export const register = async (
 	req: Request<{}, {}, RegisterBody>,
@@ -34,6 +35,8 @@ export const register = async (
 
 	const tokens = await createTokens(user.id);
 	setRefreshTokenCookie(res, tokens.refreshToken);
+
+	logger.info({ id: user.id, email: user.email }, "User registration");
 
 	res.status(201).json({
 		accessToken: tokens.accessToken,
@@ -66,6 +69,8 @@ export const login = async (req: Request<{}, {}, LoginBody>, res: Response) => {
 
 	const tokens = await createTokens(user.id);
 	setRefreshTokenCookie(res, tokens.refreshToken);
+
+	logger.info({ id: user.id, email: user.email }, "User logging in");
 
 	res.status(200).json({
 		accessToken: tokens.accessToken,
