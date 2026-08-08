@@ -29,8 +29,8 @@ export const uploadToCloudinary = async (filePath: string): Promise<string> => {
 
 		return result.secure_url;
 	} catch (error) {
-		// Навіть якщо сталася помилка, намагаємося видалити тимчасовий файл
 		logger.error({ error, filePath }, "Failed to upload file to Cloudinary");
+		// Навіть якщо сталася помилка, намагаємося видалити тимчасовий файл
 		await fs.unlink(filePath).catch(() => {});
 		throw error;
 	}

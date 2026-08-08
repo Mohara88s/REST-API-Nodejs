@@ -34,17 +34,17 @@ router.get(
 router.post(
 	"/",
 	authenticate,
-	upload.single("image"),
 	validateBody(CreateAnnouncementSchema),
+	upload.single("image"),
 	createAnnouncement,
 );
 
 router.patch(
 	"/:id",
 	authenticate,
-	upload.single("image"),
 	validateParams(AnnouncementIdParamSchema),
 	validateBody(UpdateAnnouncementSchema),
+	upload.single("image"),
 	updateAnnouncement,
 );
 

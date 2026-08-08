@@ -10,7 +10,8 @@
 		"prisma:generate": "prisma generate",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"db:migrate:test": "tsx scripts/migrate-test.ts"
+		"db:migrate:test": "tsx scripts/migrate-test.ts",
+		"test:coverage": "vitest run --coverage"
 	},
 	"keywords": [],
 	"author": "Mohara88s",
@@ -47,6 +48,7 @@
 		"@types/node": "^25.5.2",
 		"@types/supertest": "^7.2.1",
 		"@types/swagger-ui-express": "^4.1.8",
+		"@vitest/coverage-v8": "^4.1.10",
 		"esbuild": "^0.28.1",
 		"prisma": "^7.9.0",
 		"supertest": "^7.2.2",
