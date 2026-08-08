@@ -155,6 +155,8 @@ export const updateAnnouncement = async (
 
 	const userId = Number(req.user!.sub);
 
+	const { title, description, price, category } = req.body;
+
 	const announcement = await prisma.announcement.findUnique({
 		where: { id },
 	});
@@ -177,7 +179,10 @@ export const updateAnnouncement = async (
 	const updated = await prisma.announcement.update({
 		where: { id },
 		data: {
-			...req.body,
+			title,
+			description,
+			price,
+			category,
 			...(imageUrl ? { imageUrl } : {}),
 		},
 		include: {
