@@ -8,6 +8,7 @@ import type {
 	UpdateAnnouncementBody,
 } from "../validators/announcements.validator.ts";
 import logger from "../logger.ts";
+import { uploadToCloudinary } from "../services/cloudinary.ts";
 
 export const getAnnouncements = async (
 	_req: Request,
@@ -69,7 +70,11 @@ export const getAnnouncementById = async (
 	req: Request<AnnouncementIdParam>,
 	res: Response,
 ) => {
-	const { id } = req.params;
+	const id = Number(req.params.id);
+
+	if (isNaN(id)) {
+		throw createHttpError(400, "Invalid announcement ID format");
+	}
 
 	const announcement = await prisma.announcement.findUnique({
 		where: { id },
@@ -99,12 +104,20 @@ export const createAnnouncement = async (
 	const userId = Number(req.user!.sub);
 	const { title, description, price, category } = req.body;
 
+	let imageUrl: string | undefined;
+
+	// Якщо Multer перехопив файл, завантажуємо його в Cloudinary
+	if (req.file) {
+		imageUrl = await uploadToCloudinary(req.file.path);
+	}
+
 	const announcement = await prisma.announcement.create({
 		data: {
 			title,
 			description,
 			price,
 			category,
+			imageUrl,
 			userId,
 		},
 		include: {
@@ -134,7 +147,12 @@ export const updateAnnouncement = async (
 	req: Request<AnnouncementIdParam, {}, UpdateAnnouncementBody>,
 	res: Response,
 ) => {
-	const { id } = req.params;
+	const id = Number(req.params.id);
+
+	if (isNaN(id)) {
+		throw createHttpError(400, "Invalid announcement ID format");
+	}
+
 	const userId = Number(req.user!.sub);
 
 	const announcement = await prisma.announcement.findUnique({
@@ -149,9 +167,19 @@ export const updateAnnouncement = async (
 		throw createHttpError(403, "Access denied");
 	}
 
+	let imageUrl = announcement.imageUrl;
+
+	// Якщо передано нове зображення при оновленні
+	if (req.file) {
+		imageUrl = await uploadToCloudinary(req.file.path);
+	}
+
 	const updated = await prisma.announcement.update({
 		where: { id },
-		data: req.body,
+		data: {
+			...req.body,
+			...(imageUrl ? { imageUrl } : {}),
+		},
 		include: {
 			user: {
 				select: {
@@ -171,7 +199,12 @@ export const deleteAnnouncement = async (
 	req: Request<AnnouncementIdParam>,
 	res: Response,
 ) => {
-	const { id } = req.params;
+	const id = Number(req.params.id);
+
+	if (isNaN(id)) {
+		throw createHttpError(400, "Invalid announcement ID format");
+	}
+
 	const userId = Number(req.user!.sub);
 
 	const announcement = await prisma.announcement.findUnique({

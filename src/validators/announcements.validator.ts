@@ -14,7 +14,7 @@ export const AnnouncementSchema = registry.register(
 		category: z.string().openapi({ example: "sale" }),
 		imageUrl: z.string().nullable().optional().openapi({
 			example:
-				"https://res.cloudinary.com/demo/image/upload/v1/announcements/abc123.jpg",
+				"https://res.cloudinary.com/dzxdn99qc/image/upload/v1786188885/announcements/nnzjc2gtqrawrmifzv4w.jpg",
 		}),
 		createdAt: z.iso
 			.datetime()
@@ -66,13 +66,19 @@ export const GetAnnouncementsQuerySchema = registry.register(
 export const AnnouncementIdParamSchema = registry.register(
 	"AnnouncementIdParam",
 	z.object({
-		id: z.coerce
-			.number()
-			.int()
-			.positive()
+		id: z
+			.string()
+			.regex(/^\d+$/)
 			.openapi({ example: 5, description: "Announcement ID" }),
 	}),
 );
+
+// Схема для завантаження файлу зображення
+const ImageFileSchema = z.string().openapi({
+	type: "string",
+	format: "binary",
+	description: "Image file to upload",
+});
 
 export const CreateAnnouncementSchema = registry.register(
 	"CreateAnnouncement",
@@ -82,10 +88,11 @@ export const CreateAnnouncementSchema = registry.register(
 			.string()
 			.min(10)
 			.openapi({ example: "Гірський велосипед, 21 швидкість" }),
-		price: z.number().int().positive().openapi({ example: 8000 }),
+		price: z.coerce.number().int().positive().openapi({ example: 8000 }),
 		category: z
 			.enum(["sale", "service", "job", "other"])
 			.openapi({ example: "sale" }),
+		image: ImageFileSchema.optional(),
 	}),
 );
 
@@ -104,11 +111,17 @@ export const UpdateAnnouncementSchema = registry.register(
 				.min(10)
 				.optional()
 				.openapi({ example: "Гірський велосипед, 21 швидкість" }),
-			price: z.number().int().positive().optional().openapi({ example: 6500 }),
+			price: z.coerce
+				.number()
+				.int()
+				.positive()
+				.optional()
+				.openapi({ example: 6500 }),
 			category: z
 				.enum(["sale", "service", "job", "other"])
 				.optional()
 				.openapi({ example: "sale" }),
+			image: ImageFileSchema.optional(),
 		})
 		.refine((data) => Object.keys(data).length > 0, {
 			message: "At least one field must be provided",
@@ -177,7 +190,7 @@ registry.registerPath({
 	request: {
 		body: {
 			content: {
-				"application/json": { schema: CreateAnnouncementSchema },
+				"multipart/form-data": { schema: CreateAnnouncementSchema },
 			},
 		},
 	},
@@ -205,7 +218,7 @@ registry.registerPath({
 		params: AnnouncementIdParamSchema,
 		body: {
 			content: {
-				"application/json": { schema: UpdateAnnouncementSchema },
+				"multipart/form-data": { schema: UpdateAnnouncementSchema },
 			},
 		},
 	},
