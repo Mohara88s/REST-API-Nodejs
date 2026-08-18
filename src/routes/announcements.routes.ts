@@ -34,8 +34,8 @@ router.get(
 router.post(
 	"/",
 	authenticate,
-	validateBody(CreateAnnouncementSchema),
 	upload.single("image"),
+	validateBody(CreateAnnouncementSchema),
 	createAnnouncement,
 );
 
@@ -43,8 +43,8 @@ router.patch(
 	"/:id",
 	authenticate,
 	validateParams(AnnouncementIdParamSchema),
-	validateBody(UpdateAnnouncementSchema),
 	upload.single("image"),
+	validateBody(UpdateAnnouncementSchema),
 	updateAnnouncement,
 );
 
